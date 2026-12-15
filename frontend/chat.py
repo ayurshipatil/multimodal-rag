@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import html
 from pathlib import Path
-from typing import Any
 
-import pandas as pd
 import streamlit as st
 
 from backend.models import ContentType, RAGResponse
 from backend.rag_pipeline import MultimodalRAGPipeline
+from frontend.styles import modality_badge_html, render_page_banner
+from utils.sample_data import generate_sample_pdfs
 
 _SUGGESTED_QUESTIONS = [
     "What was Acme's total revenue in 2024?",
@@ -24,9 +25,18 @@ _SUGGESTED_QUESTIONS = [
 def _render_source_verification(resp: RAGResponse, msg_idx: int) -> None:
     if resp.pandas_calculation:
         pc = resp.pandas_calculation
-        st.info(
-            f"**Pandas Verified Computation** · `{pc['doc_name']}` (Page {pc['page_number']}, `{pc['table_id']}`)\n\n"
-            f"`{pc['formula']}`"
+        st.markdown(
+            f"""
+            <div class="pandas-box">
+                <div style="font-size:0.78rem; font-weight:700; color:#6EE7B7; text-transform:uppercase; letter-spacing:0.04em;">
+                    ✓ Pandas Verified Table Calculation · {html.escape(pc['doc_name'])} (Page {pc['page_number']})
+                </div>
+                <div style="margin-top:0.35rem; font-family:monospace; font-size:0.88rem; color:#F8FAFC;">
+                    {html.escape(pc['formula'])}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
     meta_parts = [f"Model: `{resp.model_used}`", f"Latency: `{resp.latency_sec:.3f}s`"]
@@ -37,12 +47,13 @@ def _render_source_verification(resp: RAGResponse, msg_idx: int) -> None:
     st.caption(" · ".join(meta_parts))
 
     if resp.citations:
-        with st.expander(f"Source Verification ({len(resp.citations)} cited sources)", expanded=True):
+        with st.expander(f"🔎 Source Verification ({len(resp.citations)} cited sources)", expanded=True):
             for c_idx, cit in enumerate(resp.citations):
-                badge = cit.content_type.value.upper()
+                badge_html = modality_badge_html(cit.content_type.value)
                 st.markdown(
                     f"**[{c_idx + 1}] `{cit.doc_name}` — Page {cit.page_number}** · "
-                    f"Type: `{badge}` · Relevance: `{cit.score:.3f}`"
+                    f"{badge_html} · <span style='color:#94A3B8; font-size:0.84rem;'>Relevance: <code>{cit.score:.3f}</code></span>",
+                    unsafe_allow_html=True,
                 )
                 if cit.content_type == ContentType.TABLE and cit.table_markdown:
                     st.markdown(cit.table_markdown)
@@ -69,24 +80,46 @@ def _render_source_verification(resp: RAGResponse, msg_idx: int) -> None:
                     st.divider()
 
     if resp.retrieved_contexts:
-        with st.expander(f"Retrieved Context Viewer ({len(resp.retrieved_contexts)} raw chunks)", expanded=False):
+        with st.expander(f"🧩 Retrieved Context Viewer ({len(resp.retrieved_contexts)} raw chunks)", expanded=False):
             for r_idx, ctx in enumerate(resp.retrieved_contexts, start=1):
                 st.markdown(
                     f"**Chunk {r_idx}** · `{ctx.doc_name}` p.{ctx.page_number} · "
-                    f"`{ctx.content_type.value}` · score `{ctx.score:.4f}`"
+                    + modality_badge_html(ctx.content_type.value)
+                    + f" · score `{ctx.score:.4f}`",
+                    unsafe_allow_html=True,
                 )
                 st.code(ctx.content[:1200], language="markdown")
 
 
 def render_chat(pipeline: MultimodalRAGPipeline) -> None:
-    st.header("AI Chat & Source Verification")
+    render_page_banner(
+        "💬 AI Chat & Source Verification",
+        "Ask questions across text, tables, charts, and scanned OCR pages. "
+        "Every answer includes exact document citations, tables, and extracted visuals.",
+    )
 
     docs = pipeline.list_documents()
     if not docs:
-        st.warning("No documents available. Please upload a PDF or load sample documents first.")
+        st.markdown(
+            """
+            <div class="cta-box">
+                <h3 style="margin:0 0 0.35rem 0; color:#F8FAFC;">No Documents Indexed Yet</h3>
+                <p style="margin:0; color:#CBD5E1; font-size:0.9rem;">
+                    Load the sample financial &amp; retail reports right here to start chatting immediately,
+                    or upload your own PDFs in the <b>Document Upload</b> tab.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button("🚀 Load Sample Reports & Start Chatting", type="primary"):
+            with st.spinner("Generating and indexing sample PDFs..."):
+                for p in generate_sample_pdfs(pipeline.settings.samples_dir):
+                    pipeline.ingest_file(p)
+            st.rerun()
         return
 
-    with st.expander("Query Filters & Retrieval Options", expanded=False):
+    with st.expander("⚙️ Query Filters & Retrieval Options", expanded=False):
         f1, f2, f3, f4 = st.columns([2, 1.5, 1, 1])
         with f1:
             doc_options = {f"{d.doc_name} ({d.total_pages}p)": d.doc_id for d in docs}
@@ -102,20 +135,19 @@ def render_chat(pipeline: MultimodalRAGPipeline) -> None:
     if "chat_messages" not in st.session_state:
         st.session_state["chat_messages"] = []
 
-    # Suggested questions row
-    st.markdown("**Suggested Example Questions:**")
+    st.markdown("**Try a Suggested Question:**")
     s_cols = st.columns(3)
     triggered_question: str | None = None
     for idx, q_text in enumerate(_SUGGESTED_QUESTIONS):
         if s_cols[idx % 3].button(q_text, key=f"sugg_{idx}", use_container_width=True):
             triggered_question = q_text
 
-    col_clear, _ = st.columns([1, 4])
-    if col_clear.button("Clear Conversation"):
-        st.session_state["chat_messages"] = []
-        st.rerun()
+    if st.session_state["chat_messages"]:
+        col_clear, _ = st.columns([1, 4])
+        if col_clear.button("🗑️ Clear Conversation"):
+            st.session_state["chat_messages"] = []
+            st.rerun()
 
-    # Render history
     for m_idx, entry in enumerate(st.session_state["chat_messages"]):
         with st.chat_message(entry["role"]):
             st.markdown(entry["content"])

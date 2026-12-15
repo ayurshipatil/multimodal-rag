@@ -8,18 +8,19 @@ import streamlit as st
 
 from backend.evaluator import EVAL_BENCHMARK, RAGEvaluator
 from backend.rag_pipeline import MultimodalRAGPipeline
+from frontend.styles import render_page_banner
 
 
 def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
-    st.header("Evaluation Dashboard: Text-Only RAG vs. Multimodal RAG")
-    st.caption(
-        f"Evaluates **{len(EVAL_BENCHMARK)} benchmark questions** across Direct Text, Scanned OCR, "
-        "Table Numerical, Chart Understanding, Comparisons, Percentage Calculations, and Multi-Source reasoning."
+    render_page_banner(
+        "📈 Evaluation Dashboard: Text-Only RAG vs. Multimodal RAG",
+        f"Live benchmark across {len(EVAL_BENCHMARK)} test questions spanning Direct Text, Scanned OCR, "
+        "Table Numerical, Chart Understanding, Comparisons, Percentage Calculations, and Multi-Source reasoning.",
     )
 
     col_btn, col_info = st.columns([1.3, 2.7])
     with col_btn:
-        run_clicked = st.button("Run 22-Question Benchmark", type="primary", use_container_width=True)
+        run_clicked = st.button("🚀 Run 22-Question Benchmark", type="primary", use_container_width=True)
     with col_info:
         st.caption(
             "Automatically loads sample PDFs if not yet indexed and queries both the plain Text-Only "
@@ -34,7 +35,18 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
 
     report = st.session_state.get("eval_report")
     if not report:
-        st.info("Click **Run 22-Question Benchmark** to generate live comparative metrics and charts.")
+        st.markdown(
+            """
+            <div class="cta-box">
+                <h3 style="margin:0 0 0.35rem 0; color:#F8FAFC;">Ready to Benchmark</h3>
+                <p style="margin:0; color:#CBD5E1; font-size:0.9rem;">
+                    Click <b>Run 22-Question Benchmark</b> above to compare Traditional Text-Only RAG against
+                    Multimodal RAG on accuracy, numerical exact-match, source correctness, retrieval similarity, and latency.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         preview_df = pd.DataFrame(
             [
                 {
@@ -81,18 +93,26 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
         help=f"Total parsing time across indexed docs: {report['pdf_parsing_time_total_sec']:.2f}s",
     )
 
+    st.write("")
     s1, s2, s3 = st.columns(3)
-    s1.info(
-        f"**Retrieval Quality (Cosine Sim)**\n\n"
-        f"Multimodal: `{mm['avg_retrieval_quality']:.4f}` vs Text-Only: `{txt['avg_retrieval_quality']:.4f}`"
+    s1.markdown(
+        f'<div class="provider-card"><div class="provider-label">Retrieval Quality (Cosine Sim)</div>'
+        f'<div class="provider-value">Multimodal: {mm["avg_retrieval_quality"]:.4f} vs Text-Only: {txt["avg_retrieval_quality"]:.4f}</div></div>',
+        unsafe_allow_html=True,
     )
-    s2.info(
-        f"**Average Query Latency**\n\n"
-        f"Multimodal: `{mm['avg_latency_sec']:.3f}s` vs Text-Only: `{txt['avg_latency_sec']:.3f}s`"
+    s2.markdown(
+        f'<div class="provider-card"><div class="provider-label">Average Query Latency</div>'
+        f'<div class="provider-value">Multimodal: {mm["avg_latency_sec"]:.3f}s vs Text-Only: {txt["avg_latency_sec"]:.3f}s</div></div>',
+        unsafe_allow_html=True,
     )
     cost_label = f"${mm['avg_cost_per_query_usd']:.6f}" if mm["avg_cost_per_query_usd"] > 0 else "$0.000000 (Local / Fallback)"
-    s3.info(f"**Estimated Cost per Query**\n\n`{cost_label}`")
+    s3.markdown(
+        f'<div class="provider-card"><div class="provider-label">Estimated Cost per Query</div>'
+        f'<div class="provider-value">{cost_label}</div></div>',
+        unsafe_allow_html=True,
+    )
 
+    st.write("")
     c1, c2 = st.columns(2)
 
     with c1:
@@ -116,9 +136,16 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
             barmode="group",
             title="Core Quality Metrics: Text-Only vs. Multimodal RAG",
             text_auto=True,
-            color_discrete_map={"Text-Only RAG": "#94A3B8", "Multimodal RAG": "#2563EB"},
+            color_discrete_map={"Text-Only RAG": "#64748B", "Multimodal RAG": "#3B82F6"},
         )
-        fig_overall.update_layout(yaxis_range=[0, 112], height=380, margin=dict(l=20, r=20, t=50, b=20))
+        fig_overall.update_layout(
+            yaxis_range=[0, 115],
+            height=380,
+            margin=dict(l=20, r=20, t=50, b=20),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font_color="#E2E8F0",
+        )
         st.plotly_chart(fig_overall, use_container_width=True)
 
     with c2:
@@ -135,9 +162,16 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
             barmode="group",
             title="Accuracy Breakdown by Question Category",
             text_auto=True,
-            color_discrete_map={"Text-Only RAG": "#94A3B8", "Multimodal RAG": "#10B981"},
+            color_discrete_map={"Text-Only RAG": "#64748B", "Multimodal RAG": "#10B981"},
         )
-        fig_cat.update_layout(yaxis_range=[0, 112], height=380, margin=dict(l=20, r=20, t=50, b=20))
+        fig_cat.update_layout(
+            yaxis_range=[0, 115],
+            height=380,
+            margin=dict(l=20, r=20, t=50, b=20),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font_color="#E2E8F0",
+        )
         st.plotly_chart(fig_cat, use_container_width=True)
 
     st.markdown("### Per-Question Comparison Results")

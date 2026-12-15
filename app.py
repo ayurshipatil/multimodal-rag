@@ -18,6 +18,7 @@ from frontend.chat import render_chat
 from frontend.dashboard import render_dashboard
 from frontend.document_explorer import render_document_explorer
 from frontend.evaluation import render_evaluation
+from frontend.styles import inject_custom_css
 from frontend.upload import render_upload
 from utils.config import Settings, get_settings
 
@@ -29,31 +30,15 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(
-    """
-    <style>
-        .hero-card {
-            background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0284C7 100%);
-            color: #F8FAFC;
-            padding: 1.5rem 1.8rem;
-            border-radius: 14px;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-        }
-        [data-testid="stMetric"] {
-            background: rgba(148, 163, 184, 0.08);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            padding: 0.85rem 1rem;
-            border-radius: 12px;
-        }
-        .block-container {
-            padding-top: 1.6rem;
-            padding-bottom: 2rem;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+inject_custom_css()
+
+_NAV_PAGES = [
+    ("Dashboard", "📊  Dashboard"),
+    ("Document Upload", "📤  Document Upload"),
+    ("AI Chat", "💬  AI Chat & Citations"),
+    ("Document Explorer", "🗂️  Document Explorer"),
+    ("Evaluation Dashboard", "📈  Evaluation Benchmark"),
+]
 
 
 @st.cache_resource
@@ -62,30 +47,55 @@ def get_cached_pipeline() -> MultimodalRAGPipeline:
 
 
 def _render_sidebar(pipeline: MultimodalRAGPipeline) -> str:
-    st.sidebar.title("Multimodal RAG")
-    st.sidebar.caption("Tables · Charts · Images · Scanned OCR")
+    st.sidebar.markdown(
+        """
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-title">📊 Multimodal RAG</div>
+            <div class="sidebar-brand-sub">Tables · Charts · Images · Scanned OCR</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    page = st.sidebar.radio(
+    if "nav_page" not in st.session_state:
+        st.session_state["nav_page"] = "Dashboard"
+
+    labels = [disp for _, disp in _NAV_PAGES]
+    keys = [k for k, _ in _NAV_PAGES]
+    current_idx = keys.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in keys else 0
+
+    selected_label = st.sidebar.radio(
         "Navigation",
-        [
-            "Dashboard",
-            "Document Upload",
-            "AI Chat",
-            "Document Explorer",
-            "Evaluation Dashboard",
-        ],
+        labels,
+        index=current_idx,
         label_visibility="collapsed",
     )
+    selected_key = keys[labels.index(selected_label)]
+    st.session_state["nav_page"] = selected_key
 
     st.sidebar.divider()
     stats = pipeline.get_dashboard_stats()
     st.sidebar.markdown(
-        f"**Active Providers**\n"
-        f"- LLM: `{stats['providers']['llm']}`\n"
-        f"- Vision: `{stats['providers']['vision']}`\n"
-        f"- Embeddings: `{stats['providers']['embedding']}`"
+        f"""
+        <div class="provider-card" style="margin-bottom:0.75rem;">
+            <div class="provider-label">Workspace Index</div>
+            <div class="provider-value">
+                {stats['total_documents']} Docs · {stats['total_pages']} Pages · {stats['total_tables']} Tables · {stats['total_charts_and_images']} Visuals
+            </div>
+        </div>
+        <div class="provider-card">
+            <div class="provider-label">Active AI Stack</div>
+            <div class="provider-value" style="font-size:0.8rem; line-height:1.55;">
+                <b>LLM:</b> {stats['providers']['llm']}<br/>
+                <b>Vision:</b> {stats['providers']['vision']}<br/>
+                <b>Embed:</b> {stats['providers']['embedding']}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
+    st.sidebar.write("")
     with st.sidebar.expander("Configure AI Providers (Session)", expanded=False):
         st.caption("Keys stay in memory for this session only and are never saved to disk.")
         base = get_settings()
@@ -116,7 +126,7 @@ def _render_sidebar(pipeline: MultimodalRAGPipeline) -> str:
             st.success("Providers updated for current session.")
             st.rerun()
 
-    return page
+    return selected_key
 
 
 def main() -> None:
