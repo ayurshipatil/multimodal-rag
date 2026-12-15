@@ -6,7 +6,10 @@ import io
 import re
 from pathlib import Path
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore[no-redef]
 from PIL import Image
 
 from backend.models import ContentType, ExtractedImage

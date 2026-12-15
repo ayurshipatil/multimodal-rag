@@ -5,7 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore[no-redef]
 
 from backend.models import ContentType, TextChunk
 from backend.ocr_engine import OCREngine

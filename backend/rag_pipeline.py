@@ -6,7 +6,10 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore[no-redef]
 
 from backend.answer_generator import AnswerGenerator
 from backend.embeddings import BaseEmbeddingProvider, create_embedding_provider

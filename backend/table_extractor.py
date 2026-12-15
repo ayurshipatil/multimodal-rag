@@ -7,7 +7,10 @@ import io
 from pathlib import Path
 from typing import Any
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore[no-redef]
 import pdfplumber
 
 from backend.models import ExtractedTable

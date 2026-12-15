@@ -8,7 +8,10 @@ import time
 from pathlib import Path
 from typing import Callable
 
-import pymupdf as fitz  # PyMuPDF
+try:
+    import pymupdf as fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    import fitz  # type: ignore[no-redef]
 
 from backend.image_extractor import ImageExtractor
 from backend.models import ContentType, DocumentMetadata, ProcessedDocument
