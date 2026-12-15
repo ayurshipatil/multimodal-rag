@@ -55,19 +55,27 @@ def inject_custom_css(theme: str = "dark") -> None:
         """
         mode_specific_css = """
             /* Root & Chrome */
-            .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"],
+            [data-testid="stMainBlockContainer"] {
                 background-color: #F8FAFC !important;
                 color: #0F172A !important;
             }
-            [data-testid="stHeader"], [data-testid="stToolbar"] {
-                background-color: rgba(248, 250, 252, 0.92) !important;
+            [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"] {
+                background-color: rgba(248, 250, 252, 0.96) !important;
                 color: #0F172A !important;
             }
-            [data-testid="stHeader"] button, [data-testid="stHeader"] svg {
+            [data-testid="stHeader"] button, [data-testid="stHeader"] svg,
+            [data-testid="stSidebarHeader"] button, [data-testid="stSidebarHeader"] svg {
                 color: #334155 !important;
                 fill: #334155 !important;
             }
-            [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] {
+            [data-testid="stSidebarHeader"], [data-testid="stSidebarContent"] {
+                background-color: #FFFFFF !important;
+            }
+            [data-testid="stBottom"],
+            [data-testid="stBottom"] > div,
+            [data-testid="stBottom"] > div > div,
+            [data-testid="stBottomBlockContainer"] {
                 background-color: #F8FAFC !important;
                 border-top: 1px solid #E2E8F0 !important;
             }
@@ -98,6 +106,27 @@ def inject_custom_css(theme: str = "dark") -> None:
                 border-radius: 6px;
             }
 
+            /* Markdown Tables in Light Mode */
+            [data-testid="stMarkdownContainer"] table {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border-collapse: collapse;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            [data-testid="stMarkdownContainer"] th {
+                background-color: #F1F5F9 !important;
+                color: #0F172A !important;
+                border: 1px solid #CBD5E1 !important;
+                font-weight: 700 !important;
+            }
+            [data-testid="stMarkdownContainer"] td {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #E2E8F0 !important;
+            }
+
             /* Metrics */
             [data-testid="stMetricLabel"] p,
             [data-testid="stMetricValue"] > div {
@@ -108,7 +137,7 @@ def inject_custom_css(theme: str = "dark") -> None:
                 font-weight: 600 !important;
             }
 
-            /* Secondary Buttons (Quick Actions, Suggestions, Downloads, Theme Inactive) */
+            /* Secondary Buttons (Quick Actions, Downloads, Theme Inactive) */
             .stButton > button[kind="secondary"],
             .stDownloadButton > button {
                 background-color: #FFFFFF !important;
@@ -128,12 +157,23 @@ def inject_custom_css(theme: str = "dark") -> None:
                 color: inherit !important;
             }
 
-            /* Expanders & Tabs */
-            [data-testid="stExpander"] {
+            /* Expanders & All Inner Containers */
+            [data-testid="stExpander"],
+            [data-testid="stExpander"] > details,
+            [data-testid="stExpander"] details > summary,
+            [data-testid="stExpanderDetails"] {
                 background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border-color: #E2E8F0 !important;
+            }
+            [data-testid="stExpander"] {
                 border: 1px solid #E2E8F0 !important;
                 border-radius: 12px !important;
                 box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+                overflow: hidden;
+            }
+            [data-testid="stExpander"] summary:hover {
+                background-color: #F8FAFC !important;
             }
             [data-testid="stExpander"] summary,
             [data-testid="stExpander"] summary p,
@@ -141,14 +181,17 @@ def inject_custom_css(theme: str = "dark") -> None:
                 color: #0F172A !important;
                 fill: #0F172A !important;
             }
+
+            /* Tabs */
             [data-baseweb="tab-list"] {
-                background-color: #F1F5F9 !important;
+                background-color: #E2E8F0 !important;
                 border-radius: 10px;
                 padding: 0.25rem;
                 gap: 0.25rem;
             }
             [data-baseweb="tab"] {
                 color: #475569 !important;
+                background-color: transparent !important;
                 border-radius: 8px !important;
                 font-weight: 600 !important;
             }
@@ -163,23 +206,33 @@ def inject_custom_css(theme: str = "dark") -> None:
 
             /* Inputs, Selectboxes, Multiselects, Popovers */
             [data-baseweb="select"] > div,
+            [data-baseweb="base-input"],
+            [data-baseweb="base-input"] > div,
             [data-baseweb="input"] > div,
             .stTextInput input,
             .stTextArea textarea {
                 background-color: #FFFFFF !important;
                 color: #0F172A !important;
-                border: 1px solid #CBD5E1 !important;
-                border-radius: 10px !important;
+                border-color: #CBD5E1 !important;
+            }
+            [data-baseweb="base-input"] button,
+            [data-baseweb="base-input"] svg,
+            [data-baseweb="select"] svg {
+                color: #475569 !important;
+                fill: #475569 !important;
             }
             [data-baseweb="popover"],
+            [data-baseweb="popover"] > div,
             [data-baseweb="menu"],
             ul[role="listbox"] {
                 background-color: #FFFFFF !important;
                 color: #0F172A !important;
                 border: 1px solid #E2E8F0 !important;
             }
-            ul[role="listbox"] li {
+            ul[role="listbox"] li,
+            ul[role="listbox"] li span {
                 color: #0F172A !important;
+                background-color: transparent !important;
             }
             ul[role="listbox"] li:hover {
                 background-color: #EFF6FF !important;
@@ -189,40 +242,63 @@ def inject_custom_css(theme: str = "dark") -> None:
                 color: #1E40AF !important;
             }
 
-            /* File Uploader Dropzone */
+            /* File Uploader Dropzone & Uploaded File Rows */
+            [data-testid="stFileUploader"],
+            [data-testid="stFileUploader"] > div,
+            [data-testid="stFileUploader"] section,
             [data-testid="stFileUploaderDropzone"] {
                 background-color: #FFFFFF !important;
-                border: 2px dashed #93C5FD !important;
-                border-radius: 14px !important;
                 color: #0F172A !important;
             }
-            [data-testid="stFileUploaderDropzone"]:hover {
+            [data-testid="stFileUploaderDropzone"],
+            [data-testid="stFileUploader"] section {
+                border: 2px dashed #93C5FD !important;
+                border-radius: 14px !important;
+            }
+            [data-testid="stFileUploaderDropzone"]:hover,
+            [data-testid="stFileUploader"] section:hover {
                 background-color: #EFF6FF !important;
                 border-color: #2563EB !important;
             }
             [data-testid="stFileUploaderDropzone"] span,
             [data-testid="stFileUploaderDropzone"] small,
-            [data-testid="stFileUploaderDropzone"] svg {
+            [data-testid="stFileUploader"] section span,
+            [data-testid="stFileUploader"] section small,
+            [data-testid="stFileUploaderDropzone"] svg,
+            [data-testid="stFileUploaderFile"] span,
+            [data-testid="stFileUploaderFile"] small {
                 color: #334155 !important;
                 fill: #2563EB !important;
             }
-            [data-testid="stFileUploaderDropzone"] button {
+            [data-testid="stFileUploaderDropzone"] button,
+            [data-testid="stFileUploader"] section button {
                 background-color: #EFF6FF !important;
                 color: #1D4ED8 !important;
                 border: 1px solid #BFDBFE !important;
             }
 
-            /* Chat Messages & Chat Input */
-            [data-testid="stChatMessage"] {
+            /* Chat Messages & Chat Input (inner + outer wrappers) */
+            [data-testid="stChatMessage"],
+            [data-testid="stChatMessage"] > div {
                 background-color: #FFFFFF !important;
+                color: #0F172A !important;
+            }
+            [data-testid="stChatMessage"] {
                 border: 1px solid #E2E8F0 !important;
                 border-radius: 14px !important;
                 padding: 1rem 1.15rem !important;
                 box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
                 margin-bottom: 0.75rem;
             }
-            [data-testid="stChatInput"] {
+            [data-testid="stChatInput"],
+            [data-testid="stChatInput"] > div,
+            [data-testid="stChatInput"] > div > div,
+            [data-testid="stChatInput"] form {
                 background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border-color: #CBD5E1 !important;
+            }
+            [data-testid="stChatInput"] {
                 border: 1px solid #CBD5E1 !important;
                 border-radius: 14px !important;
                 box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
@@ -234,24 +310,49 @@ def inject_custom_css(theme: str = "dark") -> None:
             [data-testid="stChatInput"] textarea::placeholder {
                 color: #64748B !important;
             }
+            [data-testid="stChatInput"] button,
+            [data-testid="stChatInput"] svg {
+                color: #2563EB !important;
+                fill: #2563EB !important;
+            }
 
-            /* Alerts & Code Blocks */
-            [data-testid="stAlert"] {
+            /* Alerts, Info/Warning/Success Boxes & Code Blocks */
+            [data-testid="stAlert"],
+            [data-testid="stAlertContainer"],
+            [data-baseweb="notification"] {
                 background-color: #FFFFFF !important;
-                border: 1px solid #E2E8F0 !important;
+                border: 1px solid #CBD5E1 !important;
                 color: #0F172A !important;
                 border-radius: 12px !important;
             }
-            [data-testid="stCode"], [data-testid="stCode"] pre {
+            [data-testid="stAlert"] p,
+            [data-testid="stAlertContainer"] p,
+            [data-baseweb="notification"] p {
+                color: #0F172A !important;
+            }
+            [data-testid="stCode"],
+            [data-testid="stCode"] > div,
+            [data-testid="stCode"] pre,
+            .stCodeBlock,
+            .stCodeBlock pre {
                 background-color: #F1F5F9 !important;
                 color: #0F172A !important;
-                border: 1px solid #E2E8F0 !important;
+                border-color: #E2E8F0 !important;
                 border-radius: 10px !important;
             }
-            [data-testid="stCode"] code {
+            [data-testid="stCode"] code,
+            .stCodeBlock code {
                 color: #0F172A !important;
                 background: transparent !important;
                 border: none !important;
+            }
+
+            /* DataFrame Glide Canvas Light-Mode Adaptation */
+            [data-testid="stDataFrame"] {
+                filter: invert(0.94) hue-rotate(180deg) brightness(1.03);
+                border: 1px solid #CBD5E1;
+                border-radius: 12px;
+                overflow: hidden;
             }
         """
     else:
