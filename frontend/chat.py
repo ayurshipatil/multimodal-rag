@@ -28,10 +28,10 @@ def _render_source_verification(resp: RAGResponse, msg_idx: int) -> None:
         st.markdown(
             f"""
             <div class="pandas-box">
-                <div style="font-size:0.78rem; font-weight:700; color:#6EE7B7; text-transform:uppercase; letter-spacing:0.04em;">
+                <div class="pandas-label">
                     ✓ Pandas Verified Table Calculation · {html.escape(pc['doc_name'])} (Page {pc['page_number']})
                 </div>
-                <div style="margin-top:0.35rem; font-family:monospace; font-size:0.88rem; color:#F8FAFC;">
+                <div class="pandas-formula">
                     {html.escape(pc['formula'])}
                 </div>
             </div>

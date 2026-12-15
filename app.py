@@ -30,14 +30,17 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-inject_custom_css()
+if "theme_mode" not in st.session_state:
+    st.session_state["theme_mode"] = "dark"
+
+inject_custom_css(st.session_state["theme_mode"])
 
 _NAV_PAGES = [
-    ("Dashboard", "📊  Dashboard"),
-    ("Document Upload", "📤  Document Upload"),
-    ("AI Chat", "💬  AI Chat & Citations"),
-    ("Document Explorer", "🗂️  Document Explorer"),
-    ("Evaluation Dashboard", "📈  Evaluation Benchmark"),
+    ("Dashboard", "📊", "Dashboard"),
+    ("Document Upload", "📤", "Document Upload"),
+    ("AI Chat", "💬", "AI Chat & Citations"),
+    ("Document Explorer", "🗂️", "Document Explorer"),
+    ("Evaluation Dashboard", "📈", "Evaluation Benchmark"),
 ]
 
 
@@ -49,29 +52,57 @@ def get_cached_pipeline() -> MultimodalRAGPipeline:
 def _render_sidebar(pipeline: MultimodalRAGPipeline) -> str:
     st.sidebar.markdown(
         """
-        <div class="sidebar-brand">
+        <div class="sidebar-brand-card">
             <div class="sidebar-brand-title">📊 Multimodal RAG</div>
-            <div class="sidebar-brand-sub">Tables · Charts · Images · Scanned OCR</div>
+            <div class="sidebar-brand-sub">
+                <span class="status-dot"></span>Tables · Charts · Images · OCR
+            </div>
         </div>
         """,
+        unsafe_allow_html=True,
+    )
+
+    # Light / Dark Mode Toggle Button
+    is_dark = st.session_state.get("theme_mode", "dark") == "dark"
+    t_col1, t_col2 = st.sidebar.columns(2)
+    if t_col1.button(
+        "☀️ Light",
+        key="theme_light_btn",
+        type="secondary" if is_dark else "primary",
+        use_container_width=True,
+    ):
+        st.session_state["theme_mode"] = "light"
+        st.rerun()
+    if t_col2.button(
+        "🌙 Dark",
+        key="theme_dark_btn",
+        type="primary" if is_dark else "secondary",
+        use_container_width=True,
+    ):
+        st.session_state["theme_mode"] = "dark"
+        st.rerun()
+
+    st.sidebar.markdown(
+        "<div style='font-size:0.72rem; font-weight:700; letter-spacing:0.06em; "
+        "text-transform:uppercase; opacity:0.65; margin:0.75rem 0 0.35rem 0;'>Workspace</div>",
         unsafe_allow_html=True,
     )
 
     if "nav_page" not in st.session_state:
         st.session_state["nav_page"] = "Dashboard"
 
-    labels = [disp for _, disp in _NAV_PAGES]
-    keys = [k for k, _ in _NAV_PAGES]
-    current_idx = keys.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in keys else 0
-
-    selected_label = st.sidebar.radio(
-        "Navigation",
-        labels,
-        index=current_idx,
-        label_visibility="collapsed",
-    )
-    selected_key = keys[labels.index(selected_label)]
-    st.session_state["nav_page"] = selected_key
+    current_page = st.session_state["nav_page"]
+    for key, icon, label in _NAV_PAGES:
+        is_active = current_page == key
+        btn_label = f"{icon}  {label}"
+        if st.sidebar.button(
+            btn_label,
+            key=f"nav_btn_{key}",
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["nav_page"] = key
+            st.rerun()
 
     st.sidebar.divider()
     stats = pipeline.get_dashboard_stats()
@@ -126,7 +157,7 @@ def _render_sidebar(pipeline: MultimodalRAGPipeline) -> str:
             st.success("Providers updated for current session.")
             st.rerun()
 
-    return selected_key
+    return st.session_state["nav_page"]
 
 
 def main() -> None:

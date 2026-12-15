@@ -8,7 +8,7 @@ import streamlit as st
 
 from backend.evaluator import EVAL_BENCHMARK, RAGEvaluator
 from backend.rag_pipeline import MultimodalRAGPipeline
-from frontend.styles import render_page_banner
+from frontend.styles import apply_plotly_theme, render_page_banner
 
 
 def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
@@ -138,14 +138,8 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
             text_auto=True,
             color_discrete_map={"Text-Only RAG": "#64748B", "Multimodal RAG": "#3B82F6"},
         )
-        fig_overall.update_layout(
-            yaxis_range=[0, 115],
-            height=380,
-            margin=dict(l=20, r=20, t=50, b=20),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font_color="#E2E8F0",
-        )
+        fig_overall.update_layout(yaxis_range=[0, 115], height=380, margin=dict(l=20, r=20, t=50, b=20))
+        apply_plotly_theme(fig_overall)
         st.plotly_chart(fig_overall, use_container_width=True)
 
     with c2:
@@ -164,14 +158,8 @@ def render_evaluation(pipeline: MultimodalRAGPipeline) -> None:
             text_auto=True,
             color_discrete_map={"Text-Only RAG": "#64748B", "Multimodal RAG": "#10B981"},
         )
-        fig_cat.update_layout(
-            yaxis_range=[0, 115],
-            height=380,
-            margin=dict(l=20, r=20, t=50, b=20),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font_color="#E2E8F0",
-        )
+        fig_cat.update_layout(yaxis_range=[0, 115], height=380, margin=dict(l=20, r=20, t=50, b=20))
+        apply_plotly_theme(fig_cat)
         st.plotly_chart(fig_cat, use_container_width=True)
 
     st.markdown("### Per-Question Comparison Results")

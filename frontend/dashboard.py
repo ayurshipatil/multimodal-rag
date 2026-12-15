@@ -7,6 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from backend.rag_pipeline import MultimodalRAGPipeline
+from frontend.styles import apply_plotly_theme
 from utils.sample_data import generate_sample_pdfs
 
 
@@ -180,14 +181,8 @@ def render_dashboard(pipeline: MultimodalRAGPipeline) -> None:
             text_auto=True,
             color_discrete_sequence=["#3B82F6", "#10B981", "#A855F7", "#F59E0B"],
         )
-        fig.update_layout(
-            showlegend=False,
-            height=340,
-            margin=dict(l=20, r=20, t=48, b=20),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font_color="#E2E8F0",
-        )
+        fig.update_layout(showlegend=False, height=340, margin=dict(l=20, r=20, t=48, b=20))
+        apply_plotly_theme(fig)
         st.plotly_chart(fig, use_container_width=True)
 
     with chart_col2:
@@ -211,13 +206,8 @@ def render_dashboard(pipeline: MultimodalRAGPipeline) -> None:
             text_auto=True,
             color_discrete_sequence=["#38BDF8"],
         )
-        fig2.update_layout(
-            height=340,
-            margin=dict(l=20, r=20, t=48, b=20),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font_color="#E2E8F0",
-        )
+        fig2.update_layout(height=340, margin=dict(l=20, r=20, t=48, b=20))
+        apply_plotly_theme(fig2)
         st.plotly_chart(fig2, use_container_width=True)
 
     st.markdown("### Indexed Document Summary")
