@@ -1,0 +1,38 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.local
+
+# Python caches & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+logs/
+*.log
+
+# Vector DB & cached ONNX weights
+vector_db/*
+!vector_db/.gitkeep
+
+# Runtime uploaded/processed data (keep sample PDFs in data/samples/*.pdf)
+data/uploads/*
+!data/uploads/.gitkeep
+data/extracted_images/*
+!data/extracted_images/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/samples/_tmp_assets/
+
+# OS & IDE files
+.DS_Store
+.vscode/
+.idea/
