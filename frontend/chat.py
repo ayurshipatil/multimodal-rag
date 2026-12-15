@@ -1,4 +1,4 @@
-"""AI Chat interface with suggested questions, Pandas verification, and source inspection."""
+"""AI Chat interface with Pandas verification and source inspection."""
 
 from __future__ import annotations
 
@@ -11,15 +11,6 @@ from backend.models import ContentType, RAGResponse
 from backend.rag_pipeline import MultimodalRAGPipeline
 from frontend.styles import modality_badge_html, render_page_banner
 from utils.sample_data import generate_sample_pdfs
-
-_SUGGESTED_QUESTIONS = [
-    "What was Acme's total revenue in 2024?",
-    "What is the percentage increase in Acme's net profit from 2023 to 2024?",
-    "Which business segment had the highest 2024 profit?",
-    "Compare 2024 revenue between Cloud and Hardware segments.",
-    "According to the quarterly trajectory line chart, what were revenue and net profit in Q4 24?",
-    "What was Acme's confirmed R&D investment in 2024 according to the scanned audit memo?",
-]
 
 
 def _render_source_verification(resp: RAGResponse, msg_idx: int) -> None:
@@ -135,13 +126,6 @@ def render_chat(pipeline: MultimodalRAGPipeline) -> None:
     if "chat_messages" not in st.session_state:
         st.session_state["chat_messages"] = []
 
-    st.markdown("**Try a Suggested Question:**")
-    s_cols = st.columns(3)
-    triggered_question: str | None = None
-    for idx, q_text in enumerate(_SUGGESTED_QUESTIONS):
-        if s_cols[idx % 3].button(q_text, key=f"sugg_{idx}", use_container_width=True):
-            triggered_question = q_text
-
     if st.session_state["chat_messages"]:
         col_clear, _ = st.columns([1, 4])
         if col_clear.button("🗑️ Clear Conversation"):
@@ -155,8 +139,7 @@ def render_chat(pipeline: MultimodalRAGPipeline) -> None:
                 resp = RAGResponse.model_validate(entry["response"])
                 _render_source_verification(resp, m_idx)
 
-    user_input = st.chat_input("Ask a question about your uploaded PDFs, tables, charts, or scanned pages...")
-    active_question = triggered_question or user_input
+    active_question = st.chat_input("Ask a question about your uploaded PDFs, tables, charts, or scanned pages...")
 
     if active_question:
         st.session_state["chat_messages"].append({"role": "user", "content": active_question})
