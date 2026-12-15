@@ -24,6 +24,7 @@ def apply_plotly_theme(fig: Any) -> Any:
         title_font_color=font_color,
         xaxis=dict(gridcolor=grid_color, zerolinecolor=grid_color),
         yaxis=dict(gridcolor=grid_color, zerolinecolor=grid_color),
+        legend=dict(font=dict(color=font_color)),
     )
     return fig
 
@@ -33,50 +34,224 @@ def inject_custom_css(theme: str = "dark") -> None:
 
     if is_light:
         vars_css = """
-            --bg-app: #F1F5F9;
-            --bg-sidebar: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-            --border-subtle: rgba(15, 23, 42, 0.11);
+            --bg-app: #F8FAFC;
+            --bg-sidebar: #FFFFFF;
+            --border-subtle: #E2E8F0;
             --text-main: #0F172A;
             --text-muted: #475569;
             --card-bg: #FFFFFF;
-            --card-bg-soft: rgba(255, 255, 255, 0.92);
-            --hero-bg: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 45%),
-                       linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 55%, #0284C7 100%);
-            --hero-border: rgba(37, 99, 235, 0.35);
-            --banner-bg: linear-gradient(90deg, #FFFFFF 0%, #F8FAFC 100%);
-            --pandas-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, #FFFFFF 100%);
+            --card-bg-soft: #FFFFFF;
+            --hero-bg: linear-gradient(135deg, #1E3A8A 0%, #2563EB 55%, #0284C7 100%);
+            --hero-border: #1D4ED8;
+            --banner-bg: #FFFFFF;
+            --pandas-bg: linear-gradient(90deg, #ECFDF5 0%, #FFFFFF 100%);
             --pandas-text: #064E3B;
             --pandas-label: #047857;
-            --cta-bg: radial-gradient(circle at left, rgba(59, 130, 246, 0.10), transparent 60%), #FFFFFF;
+            --cta-bg: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%);
             --nav-inactive-bg: #F8FAFC;
             --nav-inactive-hover: #EFF6FF;
             --nav-inactive-text: #1E293B;
-            --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.06);
+            --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
         """
-        extra_light_overrides = """
-            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-                background-color: var(--bg-app) !important;
-                color: var(--text-main) !important;
-            }
-            [data-testid="stMarkdownContainer"], p, span, label, h1, h2, h3, h4, h5, h6 {
-                color: var(--text-main);
-            }
-            [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
-                color: var(--text-main) !important;
-            }
-            .stSelectbox > div > div, .stTextInput > div > div > input, .stMultiSelect > div > div {
-                background-color: #FFFFFF !important;
+        mode_specific_css = """
+            /* Root & Chrome */
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+                background-color: #F8FAFC !important;
                 color: #0F172A !important;
-                border-color: rgba(15, 23, 42, 0.16) !important;
             }
+            [data-testid="stHeader"], [data-testid="stToolbar"] {
+                background-color: rgba(248, 250, 252, 0.92) !important;
+                color: #0F172A !important;
+            }
+            [data-testid="stHeader"] button, [data-testid="stHeader"] svg {
+                color: #334155 !important;
+                fill: #334155 !important;
+            }
+            [data-testid="stBottom"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"] {
+                background-color: #F8FAFC !important;
+                border-top: 1px solid #E2E8F0 !important;
+            }
+
+            /* Scoped Typography (never overrides primary buttons or dark hero cards) */
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] h1,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] h2,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] h3,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] h4,
+            [data-testid="stMain"] [data-testid="stCaptionContainer"],
+            [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+            [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] small,
+            [data-testid="stSidebar"] label,
+            [data-testid="stMain"] label {
+                color: #0F172A !important;
+            }
+            [data-testid="stMain"] [data-testid="stCaptionContainer"] p {
+                color: #475569 !important;
+            }
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] code,
+            [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] code {
+                background-color: #EFF6FF !important;
+                color: #1D4ED8 !important;
+                border: 1px solid #DBEAFE;
+                padding: 0.1rem 0.35rem;
+                border-radius: 6px;
+            }
+
+            /* Metrics */
+            [data-testid="stMetricLabel"] p,
+            [data-testid="stMetricValue"] > div {
+                color: #0F172A !important;
+            }
+            [data-testid="stMetricLabel"] p {
+                color: #475569 !important;
+                font-weight: 600 !important;
+            }
+
+            /* Secondary Buttons (Quick Actions, Suggestions, Downloads, Theme Inactive) */
+            .stButton > button[kind="secondary"],
+            .stDownloadButton > button {
+                background-color: #FFFFFF !important;
+                color: #1E293B !important;
+                border: 1px solid #CBD5E1 !important;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            }
+            .stButton > button[kind="secondary"]:hover,
+            .stDownloadButton > button:hover {
+                background-color: #EFF6FF !important;
+                border-color: #3B82F6 !important;
+                color: #1D4ED8 !important;
+            }
+            .stButton > button[kind="secondary"] p,
+            .stButton > button[kind="secondary"] span,
+            .stDownloadButton > button p {
+                color: inherit !important;
+            }
+
+            /* Expanders & Tabs */
             [data-testid="stExpander"] {
                 background-color: #FFFFFF !important;
-                border: 1px solid rgba(15, 23, 42, 0.1) !important;
+                border: 1px solid #E2E8F0 !important;
                 border-radius: 12px !important;
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            }
+            [data-testid="stExpander"] summary,
+            [data-testid="stExpander"] summary p,
+            [data-testid="stExpander"] summary svg {
+                color: #0F172A !important;
+                fill: #0F172A !important;
+            }
+            [data-baseweb="tab-list"] {
+                background-color: #F1F5F9 !important;
+                border-radius: 10px;
+                padding: 0.25rem;
+                gap: 0.25rem;
+            }
+            [data-baseweb="tab"] {
+                color: #475569 !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+            }
+            [data-baseweb="tab"][aria-selected="true"] {
+                background-color: #FFFFFF !important;
+                color: #1D4ED8 !important;
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+            }
+            [data-baseweb="tab"] p {
+                color: inherit !important;
+            }
+
+            /* Inputs, Selectboxes, Multiselects, Popovers */
+            [data-baseweb="select"] > div,
+            [data-baseweb="input"] > div,
+            .stTextInput input,
+            .stTextArea textarea {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 10px !important;
+            }
+            [data-baseweb="popover"],
+            [data-baseweb="menu"],
+            ul[role="listbox"] {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #E2E8F0 !important;
+            }
+            ul[role="listbox"] li {
+                color: #0F172A !important;
+            }
+            ul[role="listbox"] li:hover {
+                background-color: #EFF6FF !important;
+            }
+            [data-baseweb="tag"] {
+                background-color: #DBEAFE !important;
+                color: #1E40AF !important;
+            }
+
+            /* File Uploader Dropzone */
+            [data-testid="stFileUploaderDropzone"] {
+                background-color: #FFFFFF !important;
+                border: 2px dashed #93C5FD !important;
+                border-radius: 14px !important;
+                color: #0F172A !important;
+            }
+            [data-testid="stFileUploaderDropzone"]:hover {
+                background-color: #EFF6FF !important;
+                border-color: #2563EB !important;
+            }
+            [data-testid="stFileUploaderDropzone"] span,
+            [data-testid="stFileUploaderDropzone"] small,
+            [data-testid="stFileUploaderDropzone"] svg {
+                color: #334155 !important;
+                fill: #2563EB !important;
+            }
+            [data-testid="stFileUploaderDropzone"] button {
+                background-color: #EFF6FF !important;
+                color: #1D4ED8 !important;
+                border: 1px solid #BFDBFE !important;
+            }
+
+            /* Chat Messages & Chat Input */
+            [data-testid="stChatMessage"] {
+                background-color: #FFFFFF !important;
+                border: 1px solid #E2E8F0 !important;
+                border-radius: 14px !important;
+                padding: 1rem 1.15rem !important;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+                margin-bottom: 0.75rem;
+            }
+            [data-testid="stChatInput"] {
+                background-color: #FFFFFF !important;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 14px !important;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
             }
             [data-testid="stChatInput"] textarea {
                 background-color: #FFFFFF !important;
                 color: #0F172A !important;
+            }
+            [data-testid="stChatInput"] textarea::placeholder {
+                color: #64748B !important;
+            }
+
+            /* Alerts & Code Blocks */
+            [data-testid="stAlert"] {
+                background-color: #FFFFFF !important;
+                border: 1px solid #E2E8F0 !important;
+                color: #0F172A !important;
+                border-radius: 12px !important;
+            }
+            [data-testid="stCode"], [data-testid="stCode"] pre {
+                background-color: #F1F5F9 !important;
+                color: #0F172A !important;
+                border: 1px solid #E2E8F0 !important;
+                border-radius: 10px !important;
+            }
+            [data-testid="stCode"] code {
+                color: #0F172A !important;
+                background: transparent !important;
+                border: none !important;
             }
         """
     else:
@@ -101,7 +276,7 @@ def inject_custom_css(theme: str = "dark") -> None:
             --nav-inactive-text: #E2E8F0;
             --shadow-card: 0 8px 22px rgba(2, 6, 23, 0.35);
         """
-        extra_light_overrides = ""
+        mode_specific_css = ""
 
     st.markdown(
         f"""
@@ -116,7 +291,7 @@ def inject_custom_css(theme: str = "dark") -> None:
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }}
 
-        {extra_light_overrides}
+        {mode_specific_css}
 
         .block-container {{
             padding-top: 1.5rem;
@@ -124,20 +299,23 @@ def inject_custom_css(theme: str = "dark") -> None:
             max-width: 1280px;
         }}
 
-        /* Hero Banner (always rich dark-blue gradient with crisp white text) */
+        /* Hero Banner (crisp white text on rich gradient in BOTH modes) */
         .hero-card {{
             position: relative;
-            background: var(--hero-bg);
-            border: 1px solid var(--hero-border);
+            background: var(--hero-bg) !important;
+            border: 1px solid var(--hero-border) !important;
             color: #F8FAFC !important;
             padding: 1.85rem 2.1rem;
             border-radius: 18px;
             margin-bottom: 1.5rem;
-            box-shadow: 0 16px 36px rgba(2, 6, 23, 0.25);
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+        }}
+        .hero-card *, .hero-pill, .hero-title, .hero-sub {{
+            color: #FFFFFF !important;
         }}
         .hero-pill {{
             display: inline-block;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.16);
             border: 1px solid rgba(255, 255, 255, 0.32);
             color: #E0F2FE !important;
             font-size: 0.74rem;
@@ -153,7 +331,6 @@ def inject_custom_css(theme: str = "dark") -> None:
             font-size: 2.05rem;
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: #FFFFFF !important;
         }}
         .hero-sub {{
             margin: 0.55rem 0 0 0;
@@ -264,11 +441,11 @@ def inject_custom_css(theme: str = "dark") -> None:
             text-transform: uppercase;
             margin-right: 0.35rem;
         }}
-        .badge-text {{ background: rgba(59, 130, 246, 0.16); color: #2563EB !important; border: 1px solid rgba(59, 130, 246, 0.4); }}
-        .badge-table {{ background: rgba(16, 185, 129, 0.16); color: #059669 !important; border: 1px solid rgba(16, 185, 129, 0.4); }}
-        .badge-chart {{ background: rgba(168, 85, 247, 0.16); color: #9333EA !important; border: 1px solid rgba(168, 85, 247, 0.4); }}
-        .badge-image {{ background: rgba(245, 158, 11, 0.16); color: #D97706 !important; border: 1px solid rgba(245, 158, 11, 0.4); }}
-        .badge-ocr {{ background: rgba(236, 72, 153, 0.16); color: #DB2777 !important; border: 1px solid rgba(236, 72, 153, 0.4); }}
+        .badge-text {{ background: rgba(59, 130, 246, 0.16); color: {'#1D4ED8' if is_light else '#93C5FD'} !important; border: 1px solid rgba(59, 130, 246, 0.4); }}
+        .badge-table {{ background: rgba(16, 185, 129, 0.16); color: {'#047857' if is_light else '#6EE7B7'} !important; border: 1px solid rgba(16, 185, 129, 0.4); }}
+        .badge-chart {{ background: rgba(168, 85, 247, 0.16); color: {'#7E22CE' if is_light else '#D8B4FE'} !important; border: 1px solid rgba(168, 85, 247, 0.4); }}
+        .badge-image {{ background: rgba(245, 158, 11, 0.16); color: {'#B45309' if is_light else '#FCD34D'} !important; border: 1px solid rgba(245, 158, 11, 0.4); }}
+        .badge-ocr {{ background: rgba(236, 72, 153, 0.16); color: {'#BE185D' if is_light else '#F9A8D4'} !important; border: 1px solid rgba(236, 72, 153, 0.4); }}
 
         /* Pandas Verified Banner */
         .pandas-box {{
@@ -311,7 +488,7 @@ def inject_custom_css(theme: str = "dark") -> None:
         /* Sidebar polish & pill navigation */
         [data-testid="stSidebar"] {{
             background: var(--bg-sidebar) !important;
-            border-right: 1px solid var(--border-subtle);
+            border-right: 1px solid var(--border-subtle) !important;
         }}
         [data-testid="stSidebar"] .stButton > button {{
             justify-content: flex-start !important;
@@ -335,22 +512,24 @@ def inject_custom_css(theme: str = "dark") -> None:
         }}
 
         .sidebar-brand-card {{
-            background: var(--hero-bg);
-            border: 1px solid var(--hero-border);
+            background: var(--hero-bg) !important;
+            border: 1px solid var(--hero-border) !important;
             border-radius: 14px;
             padding: 0.95rem 1rem;
             margin-bottom: 0.85rem;
-            box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+        }}
+        .sidebar-brand-card *, .sidebar-brand-title, .sidebar-brand-sub {{
+            color: #FFFFFF !important;
         }}
         .sidebar-brand-title {{
             font-size: 1.18rem;
             font-weight: 800;
-            color: #FFFFFF !important;
             letter-spacing: -0.02em;
         }}
         .sidebar-brand-sub {{
             font-size: 0.76rem;
-            color: #CBD5E1 !important;
+            color: #E2E8F0 !important;
             margin-top: 0.18rem;
         }}
         .status-dot {{
@@ -363,14 +542,19 @@ def inject_custom_css(theme: str = "dark") -> None:
             box-shadow: 0 0 8px #10B981;
         }}
 
-        /* Primary buttons */
+        /* Primary buttons (forced crisp white text in BOTH modes) */
         .stButton > button[kind="primary"] {{
             background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 10px;
             font-weight: 600;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+        }}
+        .stButton > button[kind="primary"] p,
+        .stButton > button[kind="primary"] span,
+        .stButton > button[kind="primary"] div {{
+            color: #FFFFFF !important;
         }}
         .stButton > button {{
             border-radius: 10px;
