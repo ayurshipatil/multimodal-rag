@@ -1,5 +1,9 @@
 # Multimodal RAG for Tables and Images
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://multimodal-rag-drav7k7p3msdryterlwtcy.streamlit.app)
+
+**Live Demo:** https://multimodal-rag-drav7k7p3msdryterlwtcy.streamlit.app
+
 A full-stack, portfolio-grade **Multimodal Retrieval-Augmented Generation (RAG)** system built with Python, FastAPI, PyMuPDF, pdfplumber, Unstructured, RapidOCR, Pandas, ChromaDB, and Streamlit. It ingests complex PDF documents containing narrative text, numerical tables, charts, diagrams, and scanned pages, and answers questions with verified numerical computations and page-level source citations.
 
 ---
